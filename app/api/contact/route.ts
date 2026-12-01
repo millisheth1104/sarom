@@ -19,9 +19,15 @@
  *
  * The field names come from lib/contact.ts (FIELD_NAMES) so the contract is
  * stated once. They are the vendor's names, not ours — see that file.
+ *
+ * UPDATE 2026-12: the vendor's handler is gone (404). Where the deployment is
+ * configured for it, enquiries are now emailed directly to the client through
+ * Microsoft Graph — see lib/enquiry-mail.ts — and the vendor call below is the
+ * fallback when that configuration is absent.
  */
 
 import { FIELD_NAMES, WHO_OPTIONS, normalisePhone } from "@/lib/contact";
+import { mailConfig, sendEnquiry } from "@/lib/enquiry-mail";
 
 /** Overridable so the endpoint can be re-pointed without a code change. */
 const ENDPOINT =
@@ -88,6 +94,22 @@ export async function POST(req: Request) {
     req.headers.get("x-real-ip") ||
     "unknown";
   if (throttled(ip)) return bad("Too many enquiries just now. Please try again shortly.", 429);
+
+  /* PRIMARY ROUTE: email it straight to the client through Microsoft Graph
+     (lib/enquiry-mail.ts). The agency's form handler below went 404 in
+     mid-November 2026, so it is only the fallback for a deployment that has no
+     mail configuration — local development, mostly. */
+  const mail = mailConfig();
+  if (mail) {
+    try {
+      await sendEnquiry(mail, { name, phone, email, who });
+      return Response.json({ ok: true });
+    } catch (err) {
+      /* The message carries a status and an error CODE only — never the secret. */
+      console.error("[contact] mail failed:", err instanceof Error ? err.message : err);
+      return bad("We could not send your enquiry.", 502);
+    }
+  }
 
   /* url-encoded, not JSON: the vendor's handler reads PHP $_POST. `submit` is
      the name of their submit button, which their script checks for. */
