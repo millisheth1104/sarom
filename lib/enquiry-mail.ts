@@ -140,7 +140,11 @@ export async function sendEnquiry(cfg: Cfg, q: Enquiry): Promise<void> {
   });
 
   if (res.status !== 202) {
-    if (res.status === 401) cached = null; // let the next attempt fetch a fresh token
+    /* 401 = the token is bad; 403 = it carries the wrong permissions. A cached token
+       would keep both alive for up to an hour, so after an admin fixes the
+       permissions (a new token is needed to see them) enquiries would go on
+       failing. Drop it and the next attempt asks Microsoft again. */
+    if (res.status === 401 || res.status === 403) cached = null;
     let code = "?";
     try {
       code = ((await res.json()) as { error?: { code?: string } }).error?.code ?? "?";
