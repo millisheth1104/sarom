@@ -573,3 +573,24 @@
     grid-auto-rows: 1fr;
   }
 }
+
+/* ---- Chrome's autofill tint, on the dark form ----
+   A field Chrome fills in itself (saved name, phone, email) gets its own pale-blue
+   background and dark text from the browser's stylesheet, which overrides the
+   translucent field above: pale blue slabs on a dark page, and the peach floating
+   labels almost vanish on them (seen in the client's screenshot, 2026-12-01).
+   Painting a large inset shadow in the field colour over it, and forcing the text
+   colour, is the standard way to take the tint back; the long background
+   transition stops it flashing blue first. Chrome cannot be told to autofill from
+   a test, so this is written to the known behaviour rather than watched working. */
+.ct__formWrap--dark .ct__field input:-webkit-autofill,
+.ct__formWrap--dark .ct__field input:-webkit-autofill:hover,
+.ct__formWrap--dark .ct__field input:-webkit-autofill:focus,
+.ct__formWrap--dark .ct__field input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--ivory);
+  caret-color: var(--ivory);
+  -webkit-box-shadow: 0 0 0 1000px #1c1916 inset;
+  box-shadow: 0 0 0 1000px #1c1916 inset;
+  border-color: rgba(245, 240, 232, 0.2);
+  transition: background-color 9999s ease-out 0s;
+}
