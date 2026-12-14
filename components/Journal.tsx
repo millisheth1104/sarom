@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Reveal, LineReveal, Arrow } from "@/components/Motion";
-import { JOURNAL, JOURNAL_TOPICS } from "@/lib/content";
+import { JOURNAL, JOURNAL_TOPICS, type JournalPost } from "@/lib/journal";
 
 /**
  * Inspiration — styling ideas, fabric notes, trends and guides.
@@ -26,7 +26,7 @@ export function Journal({ index }: { index?: string }) {
   );
 
   return (
-    <section className="sect sect--ivory journal" data-nav-tone="light">
+    <section id="inspiration" className="sect sect--ivory journal" data-nav-tone="light">
       <div className="shell">
         <div className="journal__head">
           <div>
@@ -98,13 +98,14 @@ function Card({
   post,
   i,
 }: {
-  post: (typeof JOURNAL.posts)[number];
+  post: JournalPost;
   i: number;
 }) {
-  /* A card is only a link once a real article URL exists. Until then it is an
-     <article>, and the "Read article" affordance is withheld rather than
-     pointed at a 404 — see the note on `href` in lib/content.ts. */
-  const Tag = post.href ? "a" : "article";
+  /* Every post now has a real article page under /journal, so the card is
+     always a link. It used to fall back to <article> because the six
+     placeholder posts had `href: null` and a "Read article" affordance would
+     have pointed at a 404. */
+  const href = `/journal/${post.slug}`;
 
   /* NOT <Reveal>. The reveal engine observes [data-reveal] nodes once, when it
      mounts; the filter creates new nodes afterwards, which are never observed
@@ -113,10 +114,11 @@ function Card({
      A CSS animation keyed off mount has no such dependency — the same fix the
      store-locator pins needed, for the same reason. */
   return (
-    <Tag
+    <a
       className="journal__card"
+      href={href}
+      data-cursor="Read"
       style={{ "--i": i } as React.CSSProperties}
-      {...(post.href ? { href: post.href, "data-cursor": "Read" } : {})}
     >
       <span className="journal__shot">
         <Image
@@ -136,14 +138,12 @@ function Card({
           <i>{post.read}</i>
         </span>
         <h3 className="journal__cardTitle">{post.title}</h3>
-        <p className="journal__excerpt">{post.excerpt}</p>
-        {post.href && (
-          <span className="journal__more">
-            Read article
-            <Arrow />
-          </span>
-        )}
+        <p className="journal__excerpt">{post.sub}</p>
+        <span className="journal__more">
+          Read article
+          <Arrow />
+        </span>
       </span>
-    </Tag>
+    </a>
   );
 }

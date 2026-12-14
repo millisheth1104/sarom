@@ -479,6 +479,37 @@ could not hear it, and chose a **small speaker icon, no text**. So:
 The `<video muted>` attribute stays regardless: that is what permits autoplay, and is not the
 toggle.
 
+## The Inspiration section and /journal articles
+
+`components/Journal.tsx` (homepage section 05) + `components/JournalArticle.tsx`
++ `app/journal/[slug]/page.tsx`. Data: **`lib/journal.ts`, which is GENERATED** —
+regenerate with `python reference/ingest-journal.py`, never hand-edit it.
+
+- **The copy is read out of the client's .docx files, never retyped.** Add a
+  blog by appending to POSTS in the generator and re-running it.
+- **Bold does not mean heading.** Word bolds headings, but the client also bolds
+  closing SENTENCES. Rule: bold + no terminal punctuation -> heading; bold +
+  full stop -> "cta" (a styled sign-off). Getting this wrong puts an `<h2>` at
+  the foot of an article with nothing beneath it.
+- `JOURNAL_TOPICS` is **derived from the posts**. Do not hard-code it again —
+  the old fixed list left chips that filtered to nothing.
+- The six posts that used to be in `lib/content.ts` were **invented placeholder
+  copy** and were deleted on 2026-12-14. Do not reinstate them.
+
+**`.shell` beats an unscoped page rule.** `.shell` is defined in globals.css
+AFTER the `@import` block, so for any element carrying both `shell` and a page
+class, the page rule must be scoped (`.sect.jart .jart__body`, two classes) or
+it silently loses on order. This cost a full-width reading column.
+
+**A page-wide Playwright screenshot resizes the viewport and resets the reveal
+observers**, so below-fold copy photographs as BLANK even when it renders fine.
+Twice that looked like a missing-body bug. Assert on computed opacity after
+scrolling; never conclude from the screenshot alone.
+
+**Hero images are capped by HEIGHT, not cropped to a ratio.** The sources run
+from 3:2 landscape to 866x1024 portrait; a fixed wide ratio takes a band out of
+the middle of the founders portrait and cuts their heads off.
+
 ## Verification harness (use it — build success proves almost nothing here)
 
 Every visual claim in this project is checked by driving the **installed Chrome** through
