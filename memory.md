@@ -513,8 +513,19 @@ the middle of the founders portrait and cuts their heads off.
 ## Where the site lives
 
 - **Production is `https://sarom.co.in`** (confirmed by the client 2026-12-14).
-  Verify every deploy against it. `sarom-red.vercel.app` still answers and is
-  the preview/alias — do not report it as "live".
+  Verify every deploy against it, never against the Vercel URL.
+- **THEY ARE TWO DIFFERENT DEPLOYMENTS, and a git push updates only one.**
+  Measured from the response headers on 2026-12-14:
+    - `sarom.co.in`          -> `Server: nginx/1.28.3 (Ubuntu)` — a SELF-HOSTED
+      Next.js server behind nginx. It does **not** auto-deploy from a push:
+      someone has to pull, build and restart on that box.
+    - `sarom-red.vercel.app` -> `Server: Vercel`, auto-deploys on push.
+  So after a push the Vercel URL goes green within a minute or two while
+  production stays on the old build indefinitely. Commit b0cca7d was live on
+  Vercel and 404ing on sarom.co.in for exactly this reason. Do not report a
+  push as shipped until sarom.co.in serves it.
+  `sarom.co.in` also sets `Cache-Control: s-maxage=31536000` with
+  `x-nextjs-cache: HIT`, so expect caching on top of the deploy lag.
 - The repo is `github.com/millisheth1104/sarom`, branch `main`, and it is
   PUBLIC. No secrets are committed: the Microsoft Graph mail credentials in
   `lib/enquiry-mail.ts` come from `process.env` (read via `const e = process.env`,
