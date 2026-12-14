@@ -510,6 +510,20 @@ scrolling; never conclude from the screenshot alone.
 from 3:2 landscape to 866x1024 portrait; a fixed wide ratio takes a band out of
 the middle of the founders portrait and cuts their heads off.
 
+## Where the site lives
+
+- **Production is `https://sarom.co.in`** (confirmed by the client 2026-12-14).
+  Verify every deploy against it. `sarom-red.vercel.app` still answers and is
+  the preview/alias — do not report it as "live".
+- The repo is `github.com/millisheth1104/sarom`, branch `main`, and it is
+  PUBLIC. No secrets are committed: the Microsoft Graph mail credentials in
+  `lib/enquiry-mail.ts` come from `process.env` (read via `const e = process.env`,
+  so a grep for `process.env.MS_...` misses them), and `.gitignore` covers
+  `.env*`.
+- The working copy is `C:\Users\Lenovo\sarom-repo`. The old
+  `OneDrive\Desktop\sarom` folder was emptied at some point before
+  2026-12-14; an 8.2GB `sarom.zip` of it sits on the Desktop.
+
 ## Verification harness (use it — build success proves almost nothing here)
 
 Every visual claim in this project is checked by driving the **installed Chrome** through
